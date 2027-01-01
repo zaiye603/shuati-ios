@@ -50,6 +50,8 @@ jobs:
         run: |
           APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
           echo "App: $APP_PATH"
+          codesign --force --deep --sign - "$APP_PATH"
+          codesign -dv "$APP_PATH" || true
           rm -rf Payload "刷题.ipa"
           mkdir Payload
           cp -R "$APP_PATH" Payload/
@@ -67,4 +69,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v1.1 "src/刷题.ipa" --title "刷题 IPA v1.1" --notes "未签名 IPA，下载后自签安装。" || gh release upload v1.1 "src/刷题.ipa" --clobber
+          gh release create v1.2 "src/刷题.ipa" --title "刷题 IPA v1.2" --notes "未签名 IPA，下载后自签安装。" || gh release upload v1.2 "src/刷题.ipa" --clobber
