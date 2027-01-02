@@ -34,15 +34,14 @@ jobs:
         working-directory: src
         run: |
           xcodebuild \
-            -project "刷题.xcodeproj" \
-            -scheme "刷题" \
+            -project "Shuati.xcodeproj" \
+            -scheme "Shuati" \
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            OTHER_LDFLAGS="-Xlinker -adhoc_codesign" \
             build
 
       - name: Package IPA
@@ -51,22 +50,23 @@ jobs:
           APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
           echo "App: $APP_PATH"
           codesign --force --deep --sign - "$APP_PATH"
-          codesign -dv "$APP_PATH" || true
-          rm -rf Payload "刷题.ipa"
+          codesign --verify --deep --strict "$APP_PATH"
+          codesign -dv "$APP_PATH"
+          rm -rf Payload shuati.ipa
           mkdir Payload
           cp -R "$APP_PATH" Payload/
-          zip -r "刷题.ipa" Payload
-          ls -lh "刷题.ipa"
+          zip -r shuati.ipa Payload
+          ls -lh shuati.ipa
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
           name: shuati-ipa
-          path: src/刷题.ipa
+          path: src/shuati.ipa
           if-no-files-found: error
 
       - name: Publish Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v1.2 "src/刷题.ipa" --title "刷题 IPA v1.2" --notes "未签名 IPA，下载后自签安装。" || gh release upload v1.2 "src/刷题.ipa" --clobber
+          gh release create v1.3 "src/shuati.ipa" --title "刷题 IPA v1.3" --notes "未签名 IPA，下载后自签安装。" || gh release upload v1.3 "src/shuati.ipa" --clobber
