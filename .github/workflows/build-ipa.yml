@@ -69,4 +69,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v2.0 "src/shuati.ipa" --title "刷题 IPA v2.0" --notes "未签名 IPA，下载后自签安装。" || gh release upload v2.0 "src/shuati.ipa" --clobber
+          gh release create v2.1 "src/shuati.ipa" --title "刷题 IPA v2.1" --notes "未签名 IPA，下载后自签安装。" || gh release upload v2.1 "src/shuati.ipa" --clobber
